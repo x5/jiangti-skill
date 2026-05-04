@@ -1,0 +1,14 @@
+# Dependencies
+.venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated files (user's output)
+problems/

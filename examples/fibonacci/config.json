@@ -1,0 +1,14 @@
+{
+  "theme": "warm",
+  "title": "斐波那契数的奇妙拆分",
+  "title_short": "斐波那契拆分",
+  "kid_name": "小一",
+  "teacher_name": "糖糖老师",
+  "emoji": "🐚",
+
+  "problem_html": "<p><strong>🔢 题目：</strong>数列 <strong>1, 1, 2, 3, 5, 8, 13, 21, …</strong> 从第三项起，每一项都等于前面两项之和。这个数列叫<span class=\"hl\">斐波那契数列</span>。</p><p style=\"margin-top: 0.9rem;\"><strong>❓ 问题：</strong>把 <strong>100</strong> 表示成若干个不同的斐波那契数之和，有多少种表示方法？</p>",
+
+  "tips_html": "<p><span class=\"small-icon\">💡</span> <strong>给小一的秘籍：</strong></p><p>🔹 从<strong>最大的数</strong>开始，像大树分叉一样选择用或不用；<br>🔹 每次决定不用一个数之前，先算算<strong>剩下所有小卡片加起来够不够</strong>，不够就必须用；<br>🔹 相同的剩余数字可以直接用之前的结果！</p>",
+
+  "footer_text": "🌟 斐波那契数列里藏着好多秘密，你也来试试拆分其他数字吧～"
+}

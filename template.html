@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>{{TITLE}} · 给{{KID_NAME}}的题解</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: linear-gradient(145deg, {{BG_COLOR_1}} 0%, {{BG_COLOR_2}} 40%, {{BG_COLOR_3}} 100%);
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Helvetica Neue', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: -100px;
+      right: -100px;
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle at 30% 40%, {{ACCENT_GLOW_1}} 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      bottom: -80px;
+      left: -80px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle at 70% 60%, {{ACCENT_GLOW_2}} 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 950px;
+      width: 100%;
+      background: #ffffffec;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15), 0 4px 18px 0 {{SHADOW_COLOR}};
+      border-radius: 48px;
+      padding: 2.8rem 2.5rem;
+      color: #3e3640;
+    }
+
+    h1 {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: {{PRIMARY}};
+      margin-bottom: 1.6rem;
+      letter-spacing: 0.02em;
+      border-bottom: 4px dashed {{PRIMARY_LIGHT}};
+      padding-bottom: 1rem;
+    }
+    h1 span { font-size: 2.6rem; }
+
+    .problem-box {
+      background: {{PROBLEM_BG}};
+      border-left: 8px solid {{PRIMARY}};
+      border-radius: 28px;
+      padding: 1.8rem 2rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 8px 18px {{SHADOW_COLOR}};
+      font-size: 1.3rem;
+      line-height: 1.7;
+      color: #4a3b34;
+    }
+    .problem-box strong { color: {{PRIMARY_DARK}}; font-weight: 700; }
+    .problem-box .highlight {
+      background: {{HIGHLIGHT_BG}};
+      padding: 0.15rem 0.5rem;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    h2 {
+      font-size: 1.9rem;
+      font-weight: 680;
+      color: {{PRIMARY}};
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 2rem 0 1.2rem;
+    }
+    h2 .icon { font-size: 2.1rem; }
+
+    /* ── 通用内容组件 ── */
+    .hl {
+      background: {{HIGHLIGHT_BG}};
+      padding: 0.15rem 0.5rem;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    /* 步骤卡片 */
+    .step-card {
+      background: #fffbf7;
+      border-radius: 28px;
+      padding: 1.6rem 1.5rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+      border: 1px solid {{PRIMARY_LIGHT}};
+      margin-bottom: 1.5rem;
+    }
+    .step-card h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: {{PRIMARY_DARK}};
+      margin-bottom: 0.8rem;
+    }
+
+    /* 子步骤 */
+    .sub-step {
+      background: #fffbee;
+      border-radius: 18px;
+      padding: 0.8rem 1.1rem;
+      margin: 0.7rem 0;
+      border-left: 4px solid {{PRIMARY}};
+      font-weight: 500;
+    }
+
+    /* 表达式徽章 */
+    .expr {
+      display: inline-block;
+      background: #fff3e4;
+      padding: 0.15rem 0.7rem;
+      border-radius: 14px;
+      font-family: 'Courier New', 'Fira Code', monospace;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: {{PRIMARY_DARK}};
+      margin: 0.15rem 0;
+    }
+
+    /* 公式 */
+    .formula {
+      display: inline-block;
+      background: {{PROBLEM_BG}};
+      padding: 0.4rem 1rem;
+      border-radius: 18px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: {{PRIMARY_DARK}};
+      font-family: 'Courier New', 'Fira Code', monospace;
+    }
+
+    /* 强调徽章 */
+    .badge {
+      display: inline-block;
+      background: {{PRIMARY_LIGHT}};
+      border-radius: 16px;
+      padding: 0.2rem 0.8rem;
+      font-weight: 700;
+      color: {{PRIMARY_DARK}};
+    }
+
+    /* 分支网格 */
+    .branch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 650px) {
+      .branch-grid { grid-template-columns: 1fr; }
+    }
+    .branch-card {
+      background: #fffbf7;
+      border-radius: 28px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+      border: 1px solid {{PRIMARY_LIGHT}};
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .branch-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 32px rgba(0,0,0,0.1);
+    }
+    .branch-card h3 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: {{PRIMARY_DARK}};
+      margin-bottom: 0.8rem;
+    }
+
+    /* 结果区域 */
+    .result-section {
+      background: {{PROBLEM_BG}};
+      border-radius: 32px;
+      padding: 1.8rem 2rem;
+      margin: 2rem 0;
+      border: 2px solid {{PRIMARY_LIGHT}};
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+    .result-item {
+      background: white;
+      border-radius: 20px;
+      padding: 0.8rem 1.1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #4a3325;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      border: 1px solid {{PRIMARY_LIGHT}};
+      font-family: 'Courier New', 'Fira Code', monospace;
+    }
+    .result-count {
+      font-size: 2rem;
+      font-weight: 800;
+      color: {{PRIMARY_DARK}};
+      background: {{PRIMARY_LIGHT}};
+      display: inline-block;
+      padding: 0.3rem 1.5rem;
+      border-radius: 50px;
+    }
+
+    /* 数字卡片 */
+    .num-cards {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 1rem 0 1.5rem;
+      background: #fef7ed;
+      padding: 1rem 1.3rem;
+      border-radius: 28px;
+    }
+    .num-card {
+      background: white;
+      border-radius: 22px;
+      padding: 0.5rem 1rem;
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: #4d3e33;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+      border: 2px solid {{PRIMARY_LIGHT}};
+    }
+    .num-card.special {
+      background: {{PRIMARY_LIGHT}};
+      border-color: {{PRIMARY}};
+      color: {{PRIMARY_DARK}};
+    }
+
+    /* 信息提示 */
+    .info-box {
+      font-size: 1rem;
+      color: {{PRIMARY_DARK}};
+      background: {{PROBLEM_BG}};
+      padding: 0.6rem 1.2rem;
+      border-radius: 18px;
+      display: inline-block;
+      margin: 0.5rem 0;
+    }
+
+    /* 序列可视化（用于青龙等） */
+    .dragon-block {
+      display: inline-flex;
+      gap: 3px;
+      background: white;
+      border-radius: 16px;
+      padding: 0.4rem 0.8rem;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.06);
+      border: 2px solid #dceee0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: 'Courier New', 'Fira Code', monospace;
+      letter-spacing: 0.1em;
+    }
+    .dragon-block.valid { border-color: #7cc48b; background: #f6fef7; }
+    .dragon-block.invalid { border-color: #e8a0a0; background: #fff5f5; text-decoration: line-through; text-decoration-color: #d97070; }
+
+    /* 折叠面板 */
+    details {
+      margin: 0.8rem 0;
+      background: #ffffffda;
+      border-radius: 18px;
+      padding: 0.3rem 0.9rem;
+      border: 1px solid {{PRIMARY_LIGHT}};
+    }
+    details[open] {
+      background: #fffaf5;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.06);
+    }
+    summary {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: {{PRIMARY}};
+      cursor: pointer;
+      padding: 0.5rem 0.2rem;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+
+    /* 计算表格 */
+    .calc-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+      font-size: 1.1rem;
+    }
+    .calc-table th {
+      background: {{PRIMARY_LIGHT}};
+      color: {{PRIMARY_DARK}};
+      font-weight: 700;
+      padding: 0.8rem;
+      text-align: center;
+    }
+    .calc-table td {
+      padding: 0.7rem 0.8rem;
+      text-align: center;
+      border-bottom: 1px solid #f0f0f0;
+      font-weight: 500;
+    }
+    .calc-table tr:last-child td { border-bottom: none; }
+    .calc-table .row-target { background: #fef9e7; }
+    .calc-table .row-target td { font-weight: 800; color: {{PRIMARY_DARK}}; }
+
+    /* 额外 CSS（每题特定） */
+    {{CONTENT_CSS}}
+
+    /* ── 提示框 ── */
+    .tip-box {
+      background: {{TIP_BG}};
+      border-radius: 28px;
+      padding: 1.3rem 1.8rem;
+      color: {{TIP_TEXT}};
+      border-left: 8px solid {{TIP_BORDER}};
+      margin-top: 1.8rem;
+      font-weight: 500;
+    }
+    .tip-box strong { color: {{TIP_STRONG}}; }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: {{FOOTER_COLOR}};
+      font-size: 0.95rem;
+    }
+    .small-icon { font-size: 1.4rem; vertical-align: middle; }
+
+    @media (max-width: 650px) {
+      .container { padding: 2rem 1.5rem; }
+      h1 { font-size: 1.9rem; }
+    }
+
+    /* ── 音频播放器 ── */
+    .audio-player-bar {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      background: {{PLAYER_BG}};
+      border-radius: 28px;
+      padding: 0.8rem 1.4rem;
+      box-shadow: 0 12px 40px {{PLAYER_SHADOW}}, 0 2px 8px rgba(0,0,0,0.08);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      border: 2px solid {{PRIMARY_LIGHT}};
+      max-width: 92vw;
+      width: 520px;
+      transition: all 0.3s ease;
+    }
+    .audio-player-bar:hover { box-shadow: 0 16px 48px {{PLAYER_SHADOW_HOVER}}; }
+    .teacher-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, {{PRIMARY_LIGHT}}, {{PRIMARY}});
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px {{AVATAR_SHADOW}};
+      transition: transform 0.3s;
+    }
+    .teacher-avatar.speaking { animation: bounce-teacher 0.6s ease infinite alternate; }
+    @keyframes bounce-teacher {
+      from { transform: translateY(0); }
+      to { transform: translateY(-5px); }
+    }
+    .player-controls { flex: 1; display: flex; flex-direction: column; gap: 0.35rem; }
+    .player-top { display: flex; align-items: center; gap: 0.6rem; }
+    .play-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%; border: none;
+      background: linear-gradient(135deg, {{PRIMARY}}, {{PRIMARY_DARK}});
+      color: white; font-size: 1.2rem;
+      cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px {{BTN_SHADOW}};
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    .play-btn:hover { transform: scale(1.08); box-shadow: 0 5px 14px {{BTN_SHADOW_HOVER}}; }
+    .player-title { font-size: 0.85rem; color: {{PRIMARY_DARK}}; font-weight: 700; }
+    .player-time {
+      font-size: 0.75rem; color: {{TIME_COLOR}};
+      margin-left: auto; font-family: 'Courier New', monospace;
+    }
+    .progress-wrap {
+      width: 100%; height: 6px;
+      background: {{PROGRESS_BG}};
+      border-radius: 3px; cursor: pointer; position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, {{PRIMARY}}, {{PRIMARY_DARK}});
+      border-radius: 3px; width: 0%; transition: width 0.1s;
+    }
+    .speed-btn {
+      border: 2px solid {{PRIMARY_LIGHT}};
+      background: white; border-radius: 12px;
+      padding: 0.2rem 0.5rem; font-size: 0.75rem;
+      font-weight: 700; color: {{PRIMARY_DARK}};
+      cursor: pointer; transition: all 0.2s;
+    }
+    .speed-btn:hover { background: {{SPEED_HOVER_BG}}; }
+
+    .listen-btn {
+      position: fixed; bottom: 100px; right: 28px;
+      z-index: 998;
+      background: linear-gradient(135deg, {{PRIMARY_LIGHT}}, {{PRIMARY}});
+      border: none; border-radius: 50px;
+      padding: 0.8rem 1.4rem;
+      color: white; font-size: 1rem; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px {{LISTEN_SHADOW}};
+      display: flex; align-items: center; gap: 0.4rem;
+      transition: all 0.3s;
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    .listen-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px {{LISTEN_SHADOW_HOVER}}; }
+    .listen-btn.hidden { opacity: 0; pointer-events: none; transform: translateY(20px); }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 8px 24px {{LISTEN_SHADOW}}; }
+      50% { box-shadow: 0 8px 32px {{LISTEN_SHADOW_HOVER}}; }
+    }
+
+    /* ── 问答互动 ── */
+    .quiz-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.35s;
+    }
+    .quiz-overlay.visible { opacity: 1; pointer-events: auto; }
+    .quiz-card {
+      background: white; border-radius: 36px;
+      padding: 2rem 2.2rem;
+      max-width: 440px; width: 90vw;
+      text-align: center;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+      transform: scale(0.85) translateY(20px);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative; overflow: hidden;
+    }
+    .quiz-overlay.visible .quiz-card { transform: scale(1) translateY(0); }
+    .quiz-teacher { font-size: 1rem; color: {{PRIMARY_DARK}}; font-weight: 700; margin-bottom: 0.8rem; }
+    .quiz-question {
+      font-size: 1.8rem; font-weight: 800; color: #3e3640;
+      margin-bottom: 1.2rem;
+      font-family: 'Courier New', 'Fira Code', monospace;
+    }
+    .quiz-options { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.2rem; }
+    .quiz-opt-btn {
+      border: 3px solid {{OPT_BORDER}};
+      background: {{OPT_BG}};
+      border-radius: 20px; padding: 0.8rem 1.2rem;
+      font-size: 1.3rem; font-weight: 700; color: #4a3325;
+      cursor: pointer; transition: all 0.2s;
+      font-family: 'Courier New', 'Fira Code', monospace;
+    }
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: {{PRIMARY}}; background: {{OPT_HOVER_BG}};
+      transform: translateY(-2px);
+    }
+    .quiz-opt-btn:disabled { cursor: default; opacity: 0.6; }
+    .quiz-opt-btn.correct {
+      border-color: #4caf50; background: #e8f5e9; color: #2e7d32;
+      opacity: 1; animation: pop-correct 0.4s ease;
+    }
+    .quiz-opt-btn.wrong {
+      border-color: #ef5350; background: #ffebee; color: #c62828;
+      opacity: 1; animation: shake 0.4s ease;
+    }
+    @keyframes pop-correct { 0%{transform:scale(1)} 50%{transform:scale(1.08)} 100%{transform:scale(1)} }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+    .quiz-timer-wrap { position: relative; width: 60px; height: 60px; margin: 0 auto 0.8rem; }
+    .quiz-timer-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .timer-bg { fill: none; stroke: {{TIMER_BG}}; stroke-width: 4; }
+    .timer-fg {
+      fill: none; stroke: {{PRIMARY}}; stroke-width: 4;
+      stroke-linecap: round; stroke-dasharray: 163.36; stroke-dashoffset: 0;
+    }
+    .quiz-timer-num {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; font-weight: 800; color: {{PRIMARY_DARK}};
+    }
+    .quiz-result { font-size: 1.1rem; font-weight: 700; min-height: 1.5rem; margin-bottom: 0.4rem; }
+    .quiz-result.correct-result { color: #2e7d32; }
+    .quiz-result.wrong-result { color: #e65100; }
+    .quiz-hint { font-size: 0.9rem; color: {{HINT_COLOR}}; font-style: italic; }
+    .confetti {
+      position: absolute; border-radius: 50%; top: -10px;
+      animation: confetti-fall forwards ease-out;
+    }
+    @keyframes confetti-fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(500px) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1><span>{{EMOJI}}</span> {{TITLE}}</h1>
+
+  <!-- 题目卡片 -->
+  <div class="problem-box">
+    {{PROBLEM_HTML}}
+  </div>
+
+  <!-- 解题内容（由 Claude 生成） -->
+  {{CONTENT_HTML}}
+
+  <!-- 技巧总结 -->
+  <div class="tip-box">
+    {{TIPS_HTML}}
+  </div>
+
+  <footer>{{FOOTER_TEXT}}</footer>
+</div>
+
+<!-- 问答互动遮罩 -->
+<div class="quiz-overlay" id="quizOverlay">
+  <div class="quiz-card">
+    <div class="quiz-teacher">👩‍🏫 {{TEACHER_NAME}}问你啦～</div>
+    <div class="quiz-question" id="quizQuestion"></div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-timer-wrap">
+      <svg class="quiz-timer-ring" viewBox="0 0 60 60">
+        <circle class="timer-bg" cx="30" cy="30" r="26"/>
+        <circle class="timer-fg" id="timerCircle" cx="30" cy="30" r="26"/>
+      </svg>
+      <span class="quiz-timer-num" id="timerNum">8</span>
+    </div>
+    <div class="quiz-result" id="quizResult"></div>
+    <div class="quiz-hint" id="quizHint">{{KID_NAME}}，想想看～</div>
+  </div>
+</div>
+
+<button class="listen-btn" id="listenBtn" onclick="startListening()">🎧 听{{TEACHER_NAME}}讲解</button>
+
+<div class="audio-player-bar" id="playerBar" style="display:none;">
+  <div class="teacher-avatar" id="teacherAvatar">👩‍🏫</div>
+  <div class="player-controls">
+    <div class="player-top">
+      <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+      <span class="player-title">{{TEACHER_NAME}} · {{TITLE_SHORT}}</span>
+      <span class="player-time" id="timeDisplay">0:00 / 0:00</span>
+      <button class="speed-btn" id="speedBtn" onclick="cycleSpeed()">1x</button>
+    </div>
+    <div class="progress-wrap" id="progressBar" onclick="seekAudio(event)">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<audio id="audioEl" preload="auto">
+  <source src="{{AUDIO_FILE}}" type="audio/wav">
+</audio>
+
+<script>
+const audio = document.getElementById('audioEl');
+const playBtn = document.getElementById('playBtn');
+const progressFill = document.getElementById('progressFill');
+const timeDisplay = document.getElementById('timeDisplay');
+const teacherAvatar = document.getElementById('teacherAvatar');
+const listenBtn = document.getElementById('listenBtn');
+const playerBar = document.getElementById('playerBar');
+const quizOverlay = document.getElementById('quizOverlay');
+const quizQuestion = document.getElementById('quizQuestion');
+const quizOptions = document.getElementById('quizOptions');
+const quizResult = document.getElementById('quizResult');
+const quizHint = document.getElementById('quizHint');
+const timerCircle = document.getElementById('timerCircle');
+const timerNum = document.getElementById('timerNum');
+const speeds = [0.75, 1, 1.25, 1.5, 2];
+let speedIdx = 1;
+
+let questions = [];
+let currentQIdx = 0;
+let isPausedForQuiz = false;
+let countdownTimer = null;
+
+questions = {{QUESTIONS_DATA}};
+
+const CIRCUMFERENCE = 2 * Math.PI * 26;
+
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function startListening() {
+  playerBar.style.display = 'flex';
+  listenBtn.classList.add('hidden');
+  audio.play();
+  playBtn.textContent = '⏸';
+  teacherAvatar.classList.add('speaking');
+}
+
+function togglePlay() {
+  if (isPausedForQuiz) return;
+  if (audio.paused) {
+    audio.play(); playBtn.textContent = '⏸'; teacherAvatar.classList.add('speaking');
+  } else {
+    audio.pause(); playBtn.textContent = '▶'; teacherAvatar.classList.remove('speaking');
+  }
+}
+
+function cycleSpeed() {
+  speedIdx = (speedIdx + 1) % speeds.length;
+  audio.playbackRate = speeds[speedIdx];
+  document.getElementById('speedBtn').textContent = speeds[speedIdx] + 'x';
+}
+
+function seekAudio(e) {
+  if (isPausedForQuiz) return;
+  const rect = document.getElementById('progressBar').getBoundingClientRect();
+  audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+}
+
+function showQuiz(q) {
+  isPausedForQuiz = true;
+  audio.pause();
+  playBtn.textContent = '⏸';
+  teacherAvatar.classList.remove('speaking');
+
+  quizQuestion.textContent = q.question;
+  quizOptions.innerHTML = '';
+  quizResult.innerHTML = '';
+  quizResult.className = 'quiz-result';
+  quizHint.textContent = '{{KID_NAME}}，想想看～';
+  quizHint.style.display = 'block';
+
+  const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+  shuffled.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => handleAnswer(opt, q.answer, btn);
+    quizOptions.appendChild(btn);
+  });
+
+  let remaining = q.countdown;
+  timerNum.textContent = remaining;
+  timerCircle.style.strokeDasharray = CIRCUMFERENCE;
+  timerCircle.style.strokeDashoffset = 0;
+  timerCircle.style.transition = 'none';
+  quizOverlay.classList.add('visible');
+
+  requestAnimationFrame(() => {
+    timerCircle.style.transition = `stroke-dashoffset ${q.countdown}s linear`;
+    timerCircle.style.strokeDashoffset = CIRCUMFERENCE;
+  });
+
+  countdownTimer = setInterval(() => {
+    remaining--;
+    timerNum.textContent = Math.max(0, remaining);
+    if (remaining <= 0) { clearInterval(countdownTimer); revealAnswer(q.answer); }
+  }, 1000);
+}
+
+function handleAnswer(selected, correct, btn) {
+  if (quizResult.classList.contains('revealed')) return;
+  clearInterval(countdownTimer);
+  document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+  });
+  if (selected === correct) {
+    btn.classList.add('correct');
+    quizResult.innerHTML = '🎉 {{KID_NAME}}真棒！回答正确！';
+    quizResult.className = 'quiz-result revealed correct-result';
+    quizHint.style.display = 'none';
+    spawnConfetti();
+  } else {
+    btn.classList.add('wrong');
+    quizResult.innerHTML = '😊 没关系！正确答案是 <strong>' + correct + '</strong>，{{KID_NAME}}记住哦～';
+    quizResult.className = 'quiz-result revealed wrong-result';
+    quizHint.style.display = 'none';
+  }
+  setTimeout(() => { hideQuiz(); resumeAudio(); }, 2500);
+}
+
+function revealAnswer(correct) {
+  quizResult.innerHTML = '⏰ 时间到！答案是 <strong>' + correct + '</strong>，{{KID_NAME}}记住了吗？';
+  quizResult.className = 'quiz-result revealed';
+  quizHint.style.display = 'none';
+  document.querySelectorAll('.quiz-opt-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+  });
+  setTimeout(() => { hideQuiz(); resumeAudio(); }, 2500);
+}
+
+function hideQuiz() { quizOverlay.classList.remove('visible'); clearInterval(countdownTimer); }
+function resumeAudio() {
+  isPausedForQuiz = false;
+  audio.play(); playBtn.textContent = '⏸'; teacherAvatar.classList.add('speaking');
+}
+
+function spawnConfetti() {
+  const colors = ['{{PRIMARY}}', '{{PRIMARY_DARK}}', '#ffcc02', '#ff6b9d', '{{PRIMARY_LIGHT}}', '#7cc48b'];
+  for (let i = 0; i < 30; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = (40 + Math.random() * 20) + '%';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDuration = (0.6 + Math.random() * 0.8) + 's';
+    el.style.animationDelay = (Math.random() * 0.3) + 's';
+    el.style.width = el.style.height = (6 + Math.random() * 6) + 'px';
+    quizOverlay.appendChild(el);
+    setTimeout(() => el.remove(), 1500);
+  }
+}
+
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration || isPausedForQuiz) return;
+  progressFill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+  timeDisplay.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+  if (currentQIdx < questions.length && audio.currentTime >= questions[currentQIdx].pause_start) {
+    currentQIdx++;
+    showQuiz(questions[currentQIdx - 1]);
+  }
+});
+
+audio.addEventListener('ended', () => {
+  playBtn.textContent = '▶';
+  teacherAvatar.classList.remove('speaking');
+});
+</script>
+</body>
+</html>

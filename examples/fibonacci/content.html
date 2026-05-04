@@ -1,0 +1,110 @@
+  <!-- 第一步：准备数字卡片 -->
+  <h2><span class="icon">🎴</span> 第一步：准备数字卡片</h2>
+  <p style="font-size:1.15rem; margin-bottom:0.2rem;">先写出所有 <strong>≤100</strong> 的斐波那契数：</p>
+  <div class="num-cards">
+    <span class="num-card special">1</span>
+    <span class="num-card">2</span>
+    <span class="num-card">3</span>
+    <span class="num-card">5</span>
+    <span class="num-card">8</span>
+    <span class="num-card">13</span>
+    <span class="num-card">21</span>
+    <span class="num-card">34</span>
+    <span class="num-card">55</span>
+    <span class="num-card">89</span>
+    <span style="font-size:1rem; color:#ad7a5c; margin-left:0.4rem; font-style:italic;">（144＞100，不要）</span>
+  </div>
+  <div class="info-box">
+    ⚠️ 注意：数列开头有两个 <strong>1</strong>，但"不同"的数只能用一次，所以我们只留一张 <strong>1</strong> 的卡片。
+  </div>
+
+  <!-- 第二步：分情况探索 -->
+  <h2><span class="icon">🧭</span> 第二步：从大到小，像走迷宫一样思考</h2>
+  <p style="font-size:1.1rem; margin-bottom:1.2rem;">每次都从<strong>最大的数</strong>开始决定"用还是不用"。如果不用某个数，还要看看剩下的卡片全加起来够不够100。</p>
+
+  <div class="branch-grid">
+    <!-- 情况一：用89 -->
+    <div class="branch-card">
+      <h3>🍊 情况一：用 89</h3>
+      <p>100 − 89 = <strong>11</strong>，剩下从 ≤11 的卡片里选：<span style="font-weight:700;">1,2,3,5,8</span></p>
+      <div class="sub-step">
+        <p>🔸 <strong>用 8</strong> → 剩 3<br>
+        <span class="expr">89 + 8 + 3</span><br>
+        <span class="expr">89 + 8 + 2 + 1</span>（3 还可以拆成 2+1）<br>
+        <span style="color:#b45f3a;">✔ 2 种</span></p>
+      </div>
+      <div class="sub-step">
+        <p>🔸 <strong>不用 8</strong> → 必须用 5（否则 1+2+3=6 不够11）<br>
+        用 5 后剩 6，只能 3+2+1=6<br>
+        <span class="expr">89 + 5 + 3 + 2 + 1</span><br>
+        <span style="color:#b45f3a;">✔ 1 种</span></p>
+      </div>
+      <p style="font-weight:700; color:#b3571f; margin-top:0.7rem;">🌸 情况一共有 <strong>3</strong> 种方法</p>
+    </div>
+
+    <!-- 情况二：不用89 -->
+    <div class="branch-card">
+      <h3>🍃 情况二：不用 89</h3>
+      <p>不用 89，最大的卡片是 <strong>55</strong>。<br>
+      如果连 55 也不用，剩下全部加起来：34+21+13+8+5+3+2+1 = <strong>87</strong>，不够 100。<br>
+      <span class="badge">所以必须用 55！</span></p>
+      <p>100 − 55 = <strong>45</strong>，接下来从 ≤34 的卡片选。</p>
+
+      <details open>
+        <summary>🌿 分支：用 34</summary>
+        <div style="padding-left:0.5rem;">
+          <p>剩 45−34 = <strong>11</strong>，和情况一剩下的11完全一样！得到 3 种：</p>
+          <p><span class="expr">55 + 34 + 8 + 3</span><br>
+          <span class="expr">55 + 34 + 8 + 2 + 1</span><br>
+          <span class="expr">55 + 34 + 5 + 3 + 2 + 1</span></p>
+          <p style="color:#b45f3a;">✔ 3 种</p>
+        </div>
+      </details>
+
+      <details open>
+        <summary>🌿 分支：不用 34</summary>
+        <div style="padding-left:0.5rem;">
+          <p>不用34，最大是21。如果21也不用，剩下全加最多32，不够45 → <span class="badge">必须用 21</span>。<br>
+          用21后剩 <strong>24</strong>。</p>
+          <details>
+            <summary>🍂 再分支：用 13</summary>
+            <div style="padding-left:0.5rem;">
+              <p>剩 24−13 = <strong>11</strong>，又见到11！同样 3 种：</p>
+              <p><span class="expr">55 + 21 + 13 + 8 + 3</span><br>
+              <span class="expr">55 + 21 + 13 + 8 + 2 + 1</span><br>
+              <span class="expr">55 + 21 + 13 + 5 + 3 + 2 + 1</span></p>
+              <p style="color:#b45f3a;">✔ 3 种</p>
+            </div>
+          </details>
+          <details>
+            <summary>🍂 再分支：不用 13</summary>
+            <div style="padding-left:0.5rem;">
+              <p>不用13，最大是8。如果8也不用，剩下最多11，不够24 → <span class="badge">必须用 8</span>。<br>
+              用8后剩 <strong>16</strong>。继续必须用5，剩11。<br>
+              但此时只剩下 <strong>1,2,3</strong>，全加起来也只有6，凑不出11。<br>
+              <span style="color:#b34b4b;">✘ 无解</span></p>
+            </div>
+          </details>
+        </div>
+      </details>
+      <p style="font-weight:700; color:#b3571f; margin-top:1rem;">🌿 情况二共有 3 + 3 = <strong>6</strong> 种方法</p>
+    </div>
+  </div>
+
+  <!-- 最终结果 -->
+  <div class="result-section">
+    <h2 style="margin-top:0;"><span class="icon">🎉</span> 第三步：合并答案</h2>
+    <p style="font-size:1.3rem; font-weight:600;">总方法数 = 3（用89） + 6（不用89） = <span class="result-count">9 种</span></p>
+    <p style="font-weight:700; margin: 1.2rem 0 0.3rem; font-size:1.2rem; color:#6b4226;">✨ 所有不同的表示方法：</p>
+    <div class="result-grid">
+      <div class="result-item">89 + 8 + 3</div>
+      <div class="result-item">89 + 8 + 2 + 1</div>
+      <div class="result-item">89 + 5 + 3 + 2 + 1</div>
+      <div class="result-item">55 + 34 + 8 + 3</div>
+      <div class="result-item">55 + 34 + 8 + 2 + 1</div>
+      <div class="result-item">55 + 34 + 5 + 3 + 2 + 1</div>
+      <div class="result-item">55 + 21 + 13 + 8 + 3</div>
+      <div class="result-item">55 + 21 + 13 + 8 + 2 + 1</div>
+      <div class="result-item">55 + 21 + 13 + 5 + 3 + 2 + 1</div>
+    </div>
+  </div>
